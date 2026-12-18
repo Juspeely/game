@@ -1,142 +1,109 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>SKYFRONT — Flight Test</title>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>SKYFRONT — Battle of Britain</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=DM+Mono:wght@400;500&display=swap');
-:root{--cream:#e8e2cf;--muted:#a6a18e;--orange:#e58b4b;--panel:rgba(18,27,29,.84);--line:rgba(232,226,207,.18)}
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#91b6c2;color:var(--cream);font-family:'DM Mono',monospace}canvas{display:block}
-#game{position:fixed;inset:0}#hud{position:fixed;inset:0;pointer-events:none}
-.top{position:absolute;top:18px;left:20px;right:20px;display:flex;justify-content:space-between;align-items:flex-start}
-.brand{font:800 26px 'Barlow Condensed',sans-serif;letter-spacing:3px;text-shadow:0 2px 8px #263b40}.brand small{display:block;font:10px 'DM Mono';letter-spacing:2px;color:#f0d6ae;margin-top:2px}
-.panel{background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(8px);padding:12px 15px;box-shadow:0 8px 30px #17272b33}
-.stats{display:flex;gap:18px}.stat label{display:block;color:var(--muted);font-size:9px;letter-spacing:1.5px;margin-bottom:5px}.stat strong{font:700 20px 'Barlow Condensed';letter-spacing:1px}
-#mission{position:absolute;top:96px;left:20px;width:235px}.eyebrow{color:var(--orange);font-size:9px;letter-spacing:2px;margin-bottom:7px}.mission-title{font:700 21px 'Barlow Condensed';letter-spacing:1px;margin-bottom:5px}.mission-copy{font-size:10px;line-height:1.65;color:#c8c4b3}
-#objective{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:10px;color:#f0d6ae}
-#right{position:absolute;right:20px;top:96px;width:180px}.gauge{margin:8px 0 12px}.gauge-head{display:flex;justify-content:space-between;font-size:9px;color:var(--muted);margin-bottom:5px}.bar{height:5px;background:#ffffff24}.fill{height:100%;width:50%;background:var(--orange);transition:width .1s}
-#help{position:absolute;left:20px;bottom:18px;font-size:9px;line-height:1.8;color:#f5f0df;text-shadow:0 1px 4px #263b40}.key{display:inline-block;border:1px solid #ffffff80;background:#14242688;padding:1px 5px;margin:0 2px;color:#fff}
-#message{position:absolute;left:50%;top:26%;transform:translateX(-50%);text-align:center;font:700 25px 'Barlow Condensed';letter-spacing:2px;text-shadow:0 2px 12px #203238;opacity:0;transition:opacity .3s}
-#crosshair{position:absolute;left:50%;top:50%;width:26px;height:26px;transform:translate(-50%,-50%);opacity:.5}
-#crosshair:before,#crosshair:after{content:"";position:absolute;background:#fff}.crossh:before{width:1px;height:26px;left:13px}.crossh:after{height:1px;width:26px;top:13px}
-#start{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(120deg,rgba(15,29,32,.78),rgba(15,29,32,.34)),radial-gradient(ellipse at 70% 35%,#789b9d66,transparent 55%);z-index:5;transition:opacity .5s}
-.start-card{width:min(480px,calc(100% - 34px));padding:28px;background:rgba(19,29,30,.9);border:1px solid #e8e2cf3b;box-shadow:0 20px 80px #10202388}
-.kicker{font-size:10px;color:var(--orange);letter-spacing:3px}.start-card h1{font:800 clamp(44px,9vw,68px)/.9 'Barlow Condensed';letter-spacing:2px;margin:14px 0 10px}.start-card p{font-size:11px;line-height:1.8;color:#c7c2b2;max-width:370px}
-button{border:0;background:var(--orange);color:#182325;font:700 14px 'Barlow Condensed';letter-spacing:2px;padding:13px 22px;cursor:pointer;margin-top:13px}button:hover{background:#f2a66b}
-#device{font-size:9px;color:#aaa894;margin-top:14px}
-#touch{display:none;position:fixed;inset:auto 0 16px;justify-content:space-between;padding:0 18px;pointer-events:none}
-.stick{width:116px;height:116px;border:1px solid #ffffff66;border-radius:50%;background:#172b2d44;position:relative;pointer-events:auto;touch-action:none}
-.knob{width:42px;height:42px;border-radius:50%;background:#e8e2cfaa;border:2px solid #fff;position:absolute;left:37px;top:37px}
-.touch-right{display:flex;align-items:flex-end;gap:10px;pointer-events:auto}.touch-btn{border:1px solid #fff8;border-radius:50%;width:62px;height:62px;background:#172b2dbb;color:#fff;font:600 10px 'DM Mono';display:grid;place-items:center;touch-action:none}
-@media(max-width:700px){.top{top:10px;left:10px;right:10px}.brand{font-size:20px}.stats{gap:9px}.stat strong{font-size:16px}.panel{padding:9px}.stat label{font-size:8px}#mission{top:78px;left:10px;width:185px}#right{top:78px;right:10px;width:140px}.mission-title{font-size:18px}#help{display:none}#touch{display:flex}}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#91aeb9;color:#eee9d9;font-family:'DM Mono',monospace}canvas{display:block}#game{position:fixed;inset:0}#hud{position:fixed;inset:0;pointer-events:none}
+.top{position:absolute;top:16px;left:20px;right:20px;display:flex;justify-content:space-between;align-items:flex-start}.brand{font:800 27px 'Barlow Condensed';letter-spacing:3px;text-shadow:0 2px 10px #172c35}.brand small{display:block;font:10px 'DM Mono';letter-spacing:2px;color:#e8c99d;margin-top:2px}
+.panel{background:rgba(15,24,27,.78);border:1px solid #e8e2cf33;backdrop-filter:blur(9px);padding:11px 14px;box-shadow:0 8px 28px #13252b33}.stats{display:flex;gap:18px}.stat label{display:block;color:#a9b1aa;font-size:9px;letter-spacing:1.4px;margin-bottom:4px}.stat strong{font:700 20px 'Barlow Condensed';letter-spacing:1px}
+#mission{position:absolute;top:91px;left:20px;width:248px}.eyebrow{color:#e7a66c;font-size:9px;letter-spacing:2px;margin-bottom:7px}.mission-title{font:700 22px 'Barlow Condensed';letter-spacing:1px;margin-bottom:5px}.mission-copy{font-size:10px;line-height:1.65;color:#d0d0c4}#objective{margin-top:10px;padding-top:9px;border-top:1px solid #ffffff26;font-size:10px;color:#f0c99d}
+#right{position:absolute;right:20px;top:91px;width:175px}.gauge{margin:8px 0 11px}.gauge-head{display:flex;justify-content:space-between;font-size:9px;color:#a9b1aa;margin-bottom:5px}.bar{height:5px;background:#ffffff24}.fill{height:100%;width:70%;background:#dca16c}
+#help{position:absolute;left:20px;bottom:17px;font-size:9px;line-height:1.9;color:#f5f0df;text-shadow:0 1px 5px #182d35}.key{display:inline-block;border:1px solid #ffffff70;background:#14242699;padding:1px 5px;margin:0 2px;color:#fff}
+#message{position:absolute;left:50%;top:25%;transform:translateX(-50%);text-align:center;font:700 27px 'Barlow Condensed';letter-spacing:2px;text-shadow:0 2px 12px #182d35;opacity:0;transition:opacity .3s;white-space:nowrap}
+#start{position:fixed;inset:0;display:grid;place-items:center;z-index:5;background:linear-gradient(110deg,rgba(10,22,28,.83),rgba(10,22,28,.3)),radial-gradient(ellipse at 70% 40%,#a4c0c766,transparent 55%);transition:opacity .45s}
+.card{width:min(500px,calc(100% - 34px));padding:29px;background:rgba(15,24,27,.91);border:1px solid #e8e2cf44;box-shadow:0 22px 90px #0d1c24aa}.kicker{font-size:10px;color:#e7a66c;letter-spacing:3px}.card h1{font:800 clamp(44px,9vw,70px)/.88 'Barlow Condensed';letter-spacing:2px;margin:15px 0 12px}.card p{font-size:11px;line-height:1.8;color:#d0d0c4;max-width:390px}
+button{border:0;background:#dfa06b;color:#1c292c;font:700 14px 'Barlow Condensed';letter-spacing:2px;padding:13px 23px;cursor:pointer;margin-top:12px}button:hover{background:#f1b982}#device{font-size:9px;color:#b4b7aa;margin-top:14px}
+#touch{display:none;position:fixed;inset:auto 0 15px;justify-content:space-between;padding:0 18px;pointer-events:none}.stick{width:116px;height:116px;border:1px solid #ffffff77;border-radius:50%;background:#172b2d55;position:relative;pointer-events:auto;touch-action:none}.knob{width:42px;height:42px;border-radius:50%;background:#e8e2cfbb;border:2px solid #fff;position:absolute;left:37px;top:37px}.touch-right{display:flex;align-items:flex-end;gap:10px;pointer-events:auto}.touch-btn{border:1px solid #fff9;border-radius:50%;width:62px;height:62px;background:#172b2dbb;color:#fff;font:600 10px 'DM Mono';display:grid;place-items:center;touch-action:none}
+@media(max-width:700px){.top{top:9px;left:9px;right:9px}.brand{font-size:20px}.stats{gap:8px}.stat strong{font-size:15px}.panel{padding:8px}.stat label{font-size:7px}#mission{top:73px;left:9px;width:185px}#right{top:73px;right:9px;width:135px}.mission-title{font-size:18px}#help{display:none}#touch{display:flex}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
-</head>
-<body>
-<div id="game"></div>
-<div id="hud">
- <div class="top">
-  <div class="brand">SKYFRONT <small>FLIGHT TEST / 01</small></div>
-  <div class="panel stats">
-   <div class="stat"><label>ALTITUDE</label><strong id="alt">000 M</strong></div>
-   <div class="stat"><label>AIRSPEED</label><strong id="spd">000 KM/H</strong></div>
-   <div class="stat"><label>HEADING</label><strong id="hdg">000°</strong></div>
-  </div>
- </div>
- <div id="mission" class="panel">
-  <div class="eyebrow">OPERATION · MEDITERRANEAN</div>
-  <div class="mission-title">COASTAL PATROL</div>
-  <div class="mission-copy">Take the aircraft through the navigation markers and follow the coastline. Keep your speed up and avoid the water.</div>
-  <div id="objective">MARKERS CLEARED <b id="count">0 / 5</b></div>
- </div>
- <div id="right" class="panel">
-  <div class="eyebrow">AIRCRAFT STATUS</div>
-  <div class="gauge"><div class="gauge-head"><span>ENGINE</span><b id="engineval">72%</b></div><div class="bar"><div class="fill" id="enginebar"></div></div></div>
-  <div class="gauge"><div class="gauge-head"><span>STABILITY</span><b id="stabilityval">100%</b></div><div class="bar"><div class="fill" id="stabilitybar"></div></div></div>
-  <div class="gauge"><div class="gauge-head"><span>CONTROL</span><b id="control">KEYBOARD</b></div></div>
- </div>
- <div id="message"></div><div id="crosshair" class="crossh"></div>
- <div id="help"><span class="key">W</span>/<span class="key">S</span> PITCH &nbsp; <span class="key">A</span>/<span class="key">D</span> ROLL &nbsp; <span class="key">Q</span>/<span class="key">E</span> YAW<br><span class="key">SHIFT</span> THROTTLE UP &nbsp; <span class="key">CTRL</span> THROTTLE DOWN &nbsp; <span class="key">R</span> RESET</div>
+</head><body>
+<div id="game"></div><div id="hud">
+<div class="top"><div class="brand">SKYFRONT <small>BATTLE OF BRITAIN · 1940</small></div><div class="panel stats">
+<div class="stat"><label>ALTITUDE</label><strong id="alt">000 M</strong></div><div class="stat"><label>AIRSPEED</label><strong id="spd">000 KM/H</strong></div><div class="stat"><label>HEADING</label><strong id="hdg">000°</strong></div></div></div>
+<div id="mission" class="panel"><div class="eyebrow">RAF · SOUTHERN ENGLAND</div><div class="mission-title">CHANNEL INTERCEPT</div><div class="mission-copy">Enemy Heinkel bombers have been spotted over the Channel. Find the formation and fly alongside it. Stay airborne and keep the aircraft under control.</div><div id="objective">FORMATION CONTACT <b id="count">NOT FOUND</b></div></div>
+<div id="right" class="panel"><div class="eyebrow">SPITFIRE Mk I · STATUS</div>
+<div class="gauge"><div class="gauge-head"><span>ENGINE POWER</span><b id="engineval">72%</b></div><div class="bar"><div class="fill" id="enginebar"></div></div></div>
+<div class="gauge"><div class="gauge-head"><span>AIRFRAME</span><b id="stabilityval">100%</b></div><div class="bar"><div class="fill" id="stabilitybar"></div></div></div>
+<div class="gauge"><div class="gauge-head"><span>INPUT</span><b id="control">KEYBOARD</b></div></div></div>
+<div id="message"></div>
+<div id="help"><span class="key">W</span>/<span class="key">S</span> PITCH &nbsp; <span class="key">A</span>/<span class="key">D</span> ROLL &nbsp; <span class="key">Q</span>/<span class="key">E</span> YAW<br><span class="key">SHIFT</span> POWER UP &nbsp; <span class="key">CTRL</span> POWER DOWN &nbsp; <span class="key">R</span> RESTART</div>
 </div>
-<div id="touch">
- <div class="stick" id="stick"><div class="knob" id="knob"></div></div>
- <div class="touch-right"><div class="touch-btn" id="slow">BRAKE</div><div class="touch-btn" id="fast">POWER</div></div>
-</div>
-<div id="start"><div class="start-card">
- <div class="kicker">SKYFRONT STUDIOS PRESENTS</div>
- <h1>FLIGHT<br>TEST 01</h1>
- <p>A low-poly WWII-inspired flight prototype. Take off into the Mediterranean, fly through the navigation gates, and get a feel for the aircraft. Controller, keyboard, and touch input supported.</p>
- <button id="launch">START FLIGHT</button>
- <div id="device">Waiting for controller… You can also use keyboard or touch controls.</div>
-</div></div>
+<div id="touch"><div class="stick" id="stick"><div class="knob" id="knob"></div></div><div class="touch-right"><div class="touch-btn" id="slow">SLOW</div><div class="touch-btn" id="fast">POWER</div></div></div>
+<div id="start"><div class="card"><div class="kicker">ROYAL AIR FORCE · 1940</div><h1>BATTLE OF<br>BRITAIN</h1><p>Take the controls of a Spitfire over the English Channel. Find the Heinkel bomber formation and fly alongside it. A browser-based flight prototype with a detailed coastal environment, aircraft models, controller support and mobile joystick.</p><button id="launch">SCRAMBLE</button><div id="device">Waiting for controller… Keyboard and touchscreen also supported.</div></div></div>
 <script type="module">
 import * as THREE from 'three';
-const mount=document.getElementById('game');
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bbbc2);scene.fog=new THREE.Fog(0x9bbbc2,500,2600);
-const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,5000);
-const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;mount.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xddeaf0,0x59665a,2.0));
-const sun=new THREE.DirectionalLight(0xffe3bd,2.5);sun.position.set(-400,700,250);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);
-const mat=(c,r=.9)=>new THREE.MeshStandardMaterial({color:c,roughness:r,flatShading:true});
-const seaMat=mat(0x477f8b);const sea=new THREE.Mesh(new THREE.PlaneGeometry(6000,6000),seaMat);sea.rotation.x=-Math.PI/2;sea.position.y=-18;scene.add(sea);
-const landMat=mat(0xc6b68f),darkLand=mat(0x9f9877),green=mat(0x687b5b),rock=mat(0x817c69);
-function island(x,z,sx,sz){const group=new THREE.Group();group.position.set(x,-12,z);const shape=new THREE.Shape();shape.moveTo(-sx*.5,-sz*.2);shape.bezierCurveTo(-sx*.55,-sz*.55,sx*.15,-sz*.6,sx*.5,-sz*.18);shape.bezierCurveTo(sx*.7,sz*.15,sx*.25,sz*.5,-sx*.1,sz*.45);shape.bezierCurveTo(-sx*.45,sz*.4,-sx*.6,sz*.1,-sx*.5,-sz*.2);const geo=new THREE.ExtrudeGeometry(shape,{depth:18,bevelEnabled:false,curveSegments:5});geo.rotateX(-Math.PI/2);const m=new THREE.Mesh(geo,landMat);m.position.y=0;m.castShadow=true;m.receiveShadow=true;group.add(m);const top=new THREE.Mesh(new THREE.ConeGeometry(Math.max(sx,sz)*.24,25,5),darkLand);top.position.set(0,12,0);top.scale.set(1,.55,1);group.add(top);scene.add(group)}
-island(100,-450,600,450);island(-650,-1100,850,550);island(800,-1650,700,650);island(-1200,250,500,800);
-const cloudMat=new THREE.MeshStandardMaterial({color:0xf4f1e7,roughness:1,flatShading:true});
-for(let i=0;i<44;i++){const g=new THREE.Group();const x=(Math.random()-.5)*2600,z=(Math.random()-.5)*2800,y=180+Math.random()*250;for(let j=0;j<4;j++){const p=new THREE.Mesh(new THREE.IcosahedronGeometry(18+Math.random()*18,1),cloudMat);p.position.set(j*23,Math.random()*10,Math.random()*13);p.scale.y=.55;g.add(p)}g.position.set(x,y,z);scene.add(g)}
-// Aircraft: original procedural low-poly single-engine fighter silhouette.
-const plane=new THREE.Group();scene.add(plane);
-const olive=mat(0x777d60),oliveDark=mat(0x4e5747),canopy= new THREE.MeshStandardMaterial({color:0x8ab3b7,metalness:.25,roughness:.25,flatShading:true}),rubber=mat(0x252a28),metal=mat(0x9a9b8e);
-function mesh(geo,m,parent=plane,pos=[0,0,0],rot=[0,0,0],scale=[1,1,1]){const o=new THREE.Mesh(geo,m);o.position.set(...pos);o.rotation.set(...rot);o.scale.set(...scale);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
-mesh(new THREE.CylinderGeometry(.62,.72,8,7),olive,plane,[0,0,0],[Math.PI/2,0,0],[1,1,1]);
-mesh(new THREE.ConeGeometry(.68,2.4,7),olive,plane,[0,0,5],[Math.PI/2,0,0]);
-mesh(new THREE.ConeGeometry(.58,1.5,7),oliveDark,plane,[0,0,-4.5],[Math.PI/2,0,0]);
-mesh(new THREE.BoxGeometry(13,.25,2.25),olive,plane,[0,-.05,-.25]);
-mesh(new THREE.BoxGeometry(3.5,.18,1.35),olive,plane,[0,.25,-4.1]);
-mesh(new THREE.BoxGeometry(.28,1.9,1.25),olive,plane,[0,.75,-4.25]);
-mesh(new THREE.SphereGeometry(.62,7,5),canopy,plane,[0,.62,.1],[0,0,0],[.83,.8,1.35]);
-mesh(new THREE.CylinderGeometry(.12,.12,.4,6),metal,plane,[0,-.7,-.4],[0,0,0]);
-for(const x of [-1,1]){mesh(new THREE.CylinderGeometry(.13,.13,1.1,6),rubber,plane,[x*2.1,-.55,.4],[0,0,Math.PI/2]);mesh(new THREE.CylinderGeometry(.1,.1,.15,6),metal,plane,[x*2.1,-.55,.4],[0,0,Math.PI/2]);}
-const prop=new THREE.Group();prop.position.set(0,0,6.15);plane.add(prop);for(let i=0;i<3;i++){const a=i*Math.PI*2/3;const blade=mesh(new THREE.BoxGeometry(.16,2.8,.28),oliveDark,prop,[Math.sin(a)*1.15,Math.cos(a)*1.15,0],[0,0,-a]);}
-const propHub=mesh(new THREE.SphereGeometry(.28,7,5),metal,prop,[0,0,0]);
-const markerMat=new THREE.MeshBasicMaterial({color:0xf3b15d,transparent:true,opacity:.9,side:THREE.DoubleSide});
-const markerGlow=new THREE.MeshBasicMaterial({color:0xffe2a5,transparent:true,opacity:.18,side:THREE.DoubleSide});
-const gates=[];for(let i=0;i<5;i++){const g=new THREE.Group();const ring=new THREE.Mesh(new THREE.TorusGeometry(19,1.5,6,32),markerMat);g.add(ring);const inner=new THREE.Mesh(new THREE.TorusGeometry(17,.7,5,32),markerGlow);g.add(inner);g.position.set([0,150,310,110,-150][i],70+[10,40,0,25,5][i],-260-i*270);scene.add(g);gates.push(g)}
+const mount=document.getElementById('game'),scene=new THREE.Scene();
+scene.background=new THREE.Color(0x9eb5c0);scene.fog=new THREE.Fog(0x9eb5c0,900,4300);
+const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,9000);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;mount.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xdce8ee,0x53645e,1.45));
+const sun=new THREE.DirectionalLight(0xffe0bd,2.5);sun.position.set(-500,900,350);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);
+const material=(color,roughness=.82,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
+const sea=new THREE.Mesh(new THREE.PlaneGeometry(12000,12000),material(0x426d7c,.42));sea.rotation.x=-Math.PI/2;sea.position.y=-24;sea.receiveShadow=true;scene.add(sea);
+const land=material(0x657b60),fields=[material(0x758363),material(0x8b906b),material(0x64765b),material(0x9b9877)],cliff=material(0xb4a58e),beach=material(0xc9bea0);
+function coastSegment(x,z,w,d){const group=new THREE.Group();group.position.set(x,-22,z);const shape=new THREE.Shape();shape.moveTo(-w*.55,-d*.5);shape.bezierCurveTo(-w*.25,-d*.72,w*.3,-d*.4,w*.58,-d*.18);shape.lineTo(w*.52,d*.45);shape.lineTo(-w*.52,d*.5);shape.closePath();const geo=new THREE.ExtrudeGeometry(shape,{depth:42,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:9,bevelThickness:8,curveSegments:14});geo.rotateX(-Math.PI/2);const mesh=new THREE.Mesh(geo,land);mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);
+const cliffMesh=new THREE.Mesh(new THREE.BoxGeometry(w*.98,17,13),cliff);cliffMesh.position.set(0,3,d*.43);group.add(cliffMesh);
+for(let i=0;i<30;i++){const px=(Math.random()-.5)*w*.9,pz=(Math.random()-.5)*d*.9;const patch=new THREE.Mesh(new THREE.CircleGeometry(20+Math.random()*35,12),fields[i%fields.length]);patch.rotation.x=-Math.PI/2;patch.position.set(px,20,pz);patch.scale.set(1,.6,1);group.add(patch)}
+scene.add(group)}
+// Southern English coastline lies to the right of the flight path.
+coastSegment(1050,-700,1000,2600);coastSegment(1500,-2900,1300,1900);coastSegment(900,1450,950,1900);
+const cloudMat=new THREE.MeshStandardMaterial({color:0xf1f2ed,roughness:1});
+const clouds=[];for(let i=0;i<65;i++){const g=new THREE.Group();for(let j=0;j<5;j++){const puff=new THREE.Mesh(new THREE.SphereGeometry(25+Math.random()*38,12,9),cloudMat);puff.scale.set(1.4,.55,1);puff.position.set((j-2)*35,Math.random()*13,Math.random()*24);g.add(puff)}g.position.set((Math.random()-.5)*4200,180+Math.random()*300,(Math.random()-.5)*5500);scene.add(g);clouds.push(g)}
+// Procedural, higher-detail single-seat RAF fighter. The geometry is intentionally smooth rather than blocky.
+function buildFighter(){
+ const root=new THREE.Group(),body=material(0x52634e,.72),dark=material(0x343c35),wing=material(0x5e7057,.76),glass=new THREE.MeshPhysicalMaterial({color:0x6c9da9,roughness:.18,metalness:.25,transparent:true,opacity:.82,clearcoat:1}),metal=material(0x9b9b8e,.35,.65),rubber=material(0x202321);
+ function add(geo,mat,parent=root,pos=[0,0,0],rot=[0,0,0]){const m=new THREE.Mesh(geo,mat);m.position.set(...pos);m.rotation.set(...rot);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+ add(new THREE.CylinderGeometry(.62,.72,10,16),body,root,[0,0,0],[Math.PI/2,0,0]);
+ add(new THREE.SphereGeometry(.68,16,12),body,root,[0,0,-2.2],[0,0,0]);add(new THREE.ConeGeometry(.62,2.2,16),body,root,[0,0,-5.8],[Math.PI/2,0,0]);
+ add(new THREE.ConeGeometry(.48,1.7,14),dark,root,[0,0,5.1],[Math.PI/2,0,0]);
+ // tapered elliptical wings
+ const wingGeo=new THREE.BufferGeometry();const verts=new Float32Array([-6.2,-.12,-1.2,6.2,-.12,-1.2,4.5,-.12,1.5,-4.5,-.12,1.5,-6.2,.12,-1.2,6.2,.12,-1.2,4.5,.12,1.5,-4.5,.12,1.5]);const idx=[0,1,2,0,2,3,4,6,5,4,7,6,0,4,5,0,5,1,1,5,6,1,6,2,2,6,7,2,7,3,3,7,4,3,4,0];wingGeo.setAttribute('position',new THREE.BufferAttribute(verts,3));wingGeo.setIndex(idx);wingGeo.computeVertexNormals();add(wingGeo,wing);
+ add(new THREE.BoxGeometry(2.5,.16,1.9),wing,root,[0,.15,4.1]);add(new THREE.BoxGeometry(.18,1.35,1.2),wing,root,[0,.7,4.1]);
+ add(new THREE.SphereGeometry(.58,16,12),glass,root,[0,.57,-.55],[0,0,0]);add(new THREE.BoxGeometry(.07,.72,1.1),dark,root,[0,.72,-.55]);
+ for(const x of [-1,1]){add(new THREE.CylinderGeometry(.12,.12,.85,12),dark,root,[x*1.65,-.52,.8],[0,0,Math.PI/2]);add(new THREE.CylinderGeometry(.39,.39,.15,16),rubber,root,[x*1.65,-.88,.8],[0,0,Math.PI/2]);}
+ const prop=new THREE.Group();prop.position.set(0,0,-6.9);root.add(prop);for(let i=0;i<3;i++){const blade=add(new THREE.BoxGeometry(.16,2.6,.2),dark,prop,[0,1.12,0],[0,0,i*Math.PI*2/3]);}add(new THREE.SphereGeometry(.25,12,10),metal,prop);
+ root.userData.prop=prop;return root
+}
+const plane=buildFighter();scene.add(plane);
+// Heinkel-inspired twin-engine bomber silhouettes, built as scenery/mission aircraft.
+function buildBomber(){
+ const root=new THREE.Group(),paint=material(0x77766a,.8),underside=material(0xaaa99a),glass=new THREE.MeshPhysicalMaterial({color:0x6d8790,roughness:.24,metalness:.2,transparent:true,opacity:.85}),dark=material(0x343a37);
+ function add(geo,mat,parent=root,pos=[0,0,0],rot=[0,0,0]){const m=new THREE.Mesh(geo,mat);m.position.set(...pos);m.rotation.set(...rot);m.castShadow=true;parent.add(m);return m}
+ add(new THREE.CylinderGeometry(.9,1.05,15,18),paint,root,[0,0,0],[Math.PI/2,0,0]);
+ add(new THREE.SphereGeometry(.95,18,12),paint,root,[0,0,-3]);add(new THREE.ConeGeometry(.82,2.5,14),paint,root,[0,0,-8],[Math.PI/2,0,0]);
+ add(new THREE.BoxGeometry(19,.32,3.5),paint,root,[0,0,-.3]);add(new THREE.BoxGeometry(4,.22,2),paint,root,[0,.25,6]);
+ add(new THREE.BoxGeometry(.25,2.3,1.7),paint,root,[0,1,6]);
+ add(new THREE.SphereGeometry(.75,14,10),glass,root,[0,.7,-5],[0,0,0],[1,.8,1.6]);
+ for(const x of [-6.1,6.1]){const nacelle=add(new THREE.CylinderGeometry(.55,.68,3.4,14),underside,root,[x,-.1,-.1],[Math.PI/2,0,0]);const prop=new THREE.Group();prop.position.set(x,0,-2);root.add(prop);for(let i=0;i<3;i++)add(new THREE.BoxGeometry(.13,1.7,.16),dark,prop,[0,.8,0],[0,0,i*Math.PI*2/3]);root.userData.props??=[];root.userData.props.push(prop)}
+ return root
+}
+const bombers=[];for(let i=0;i<4;i++){const b=buildBomber();b.position.set(210+i*52,155+(i%2)*15,-650-i*105);b.rotation.y=.05;scene.add(b);bombers.push(b)}
+const planeStart=new THREE.Vector3(0,105,170);let started=false,throttle=.72,speed=105,pitch=0,roll=0,yaw=0,damage=0,formationTime=0,contact=false,gamepadIndex=null;
 const keys={};addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyR')reset()});addEventListener('keyup',e=>keys[e.code]=false);
-let started=false,throttle=.72,speed=92,pitch=0,roll=0,yaw=0,cleared=0,damage=0,gamepadIndex=null;const velocity=new THREE.Vector3(0,0,-1);const clock=new THREE.Clock();
-const state={pitch:0,roll:0,yaw:0};
-function reset(){plane.position.set(0,85,150);plane.rotation.set(0,Math.PI,0);speed=92;throttle=.72;pitch=roll=yaw=0;cleared=0;damage=0;gates.forEach((g,i)=>g.position.set([0,150,310,110,-150][i],70+[10,40,0,25,5][i],-260-i*270));document.getElementById('count').textContent='0 / 5';}
+function reset(){plane.position.copy(planeStart);plane.rotation.set(0,0,0);speed=105;throttle=.72;pitch=roll=yaw=damage=formationTime=0;contact=false;document.getElementById('count').textContent='NOT FOUND';bombers.forEach((b,i)=>b.position.set(210+i*52,155+(i%2)*15,-650-i*105));}
 reset();
-function getInput(){let p=0,r=0,y=0,up=0,down=0;const gp=navigator.getGamepads?.()[gamepadIndex??0];if(gp){const dz=v=>Math.abs(v)<.12?0:v; p=-dz(gp.axes[1]||0);r=dz(gp.axes[0]||0);y=dz(gp.axes[2]||0);if(gp.buttons[7]?.pressed)up=1;if(gp.buttons[6]?.pressed)down=1;if(gp.buttons[0]?.pressed)up=1;if(gp.buttons[1]?.pressed)down=1;document.getElementById('control').textContent='GAMEPAD'}else document.getElementById('control').textContent='KEYBOARD';
-p+=((keys.KeyW?1:0)-(keys.KeyS?1:0));r+=((keys.KeyD?1:0)-(keys.KeyA?1:0));y+=((keys.KeyE?1:0)-(keys.KeyQ?1:0));up=Math.max(up,keys.ShiftLeft||keys.ShiftRight?1:0);down=Math.max(down,keys.ControlLeft||keys.ControlRight?1:0);
-p+=touchInput.pitch;r+=touchInput.roll;up=Math.max(up,touchInput.power);down=Math.max(down,touchInput.brake);
-return {p:THREE.MathUtils.clamp(p,-1,1),r:THREE.MathUtils.clamp(r,-1,1),y:THREE.MathUtils.clamp(y,-1,1),up,down}}
-const touchInput={pitch:0,roll:0,power:0,brake:0};let activePointer=null;
-const stick=document.getElementById('stick'),knob=document.getElementById('knob');
-stick.addEventListener('pointerdown',e=>{activePointer=e.pointerId;stick.setPointerCapture(e.pointerId);moveStick(e)});
-stick.addEventListener('pointermove',e=>{if(e.pointerId===activePointer)moveStick(e)});
-function moveStick(e){const r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=(e.clientX-cx)/43,dy=(e.clientY-cy)/43,l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l}knob.style.transform=`translate(${dx*37}px,${dy*37}px)`;touchInput.roll=dx;touchInput.pitch=-dy}
-function endStick(){activePointer=null;knob.style.transform='';touchInput.roll=touchInput.pitch=0}stick.addEventListener('pointerup',endStick);stick.addEventListener('pointercancel',endStick);
+const touchInput={pitch:0,roll:0,power:0,brake:0};let activePointer=null;const stick=document.getElementById('stick'),knob=document.getElementById('knob');
+function moveStick(e){const r=stick.getBoundingClientRect(),dx0=(e.clientX-r.left-r.width/2)/43,dy0=(e.clientY-r.top-r.height/2)/43;let dx=dx0,dy=dy0,l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l}knob.style.transform=`translate(${dx*37}px,${dy*37}px)`;touchInput.roll=dx;touchInput.pitch=-dy}
+stick.addEventListener('pointerdown',e=>{activePointer=e.pointerId;stick.setPointerCapture(e.pointerId);moveStick(e)});stick.addEventListener('pointermove',e=>{if(e.pointerId===activePointer)moveStick(e)});function endStick(){activePointer=null;knob.style.transform='';touchInput.roll=touchInput.pitch=0}stick.addEventListener('pointerup',endStick);stick.addEventListener('pointercancel',endStick);
 for(const [id,key] of [['fast','power'],['slow','brake']]){const el=document.getElementById(id);el.addEventListener('pointerdown',e=>{e.preventDefault();touchInput[key]=1});['pointerup','pointercancel','pointerleave'].forEach(ev=>el.addEventListener(ev,()=>touchInput[key]=0))}
-addEventListener('gamepadconnected',e=>{gamepadIndex=e.gamepad.index;document.getElementById('device').textContent='Controller connected — left stick to steer, triggers for throttle.'});
-addEventListener('gamepaddisconnected',()=>{gamepadIndex=null;document.getElementById('device').textContent='Controller disconnected — keyboard and touch still work.'});
-document.getElementById('launch').onclick=()=>{started=true;document.getElementById('start').style.opacity='0';setTimeout(()=>document.getElementById('start').style.display='none',500);};
-function showMessage(t){const el=document.getElementById('message');el.textContent=t;el.style.opacity=1;setTimeout(()=>el.style.opacity=0,1500)}
-function update(dt){if(!started)return;const input=getInput();throttle=THREE.MathUtils.clamp(throttle+(input.up-input.down)*dt*.38,.18,1);
-const targetSpeed=45+throttle*105;speed=THREE.MathUtils.damp(speed,targetSpeed,1.3,dt);
-pitch=THREE.MathUtils.damp(pitch,input.p*.48,2.4,dt);roll=THREE.MathUtils.damp(roll,-input.r*.85,2.8,dt);yaw=THREE.MathUtils.damp(yaw,input.y*.45+Math.sin(roll)*.22,1.6,dt);
+addEventListener('gamepadconnected',e=>{gamepadIndex=e.gamepad.index;document.getElementById('device').textContent='Controller connected — left stick steers, triggers adjust power.'});addEventListener('gamepaddisconnected',()=>{gamepadIndex=null;document.getElementById('device').textContent='Controller disconnected — keyboard and touch still work.'});
+document.getElementById('launch').onclick=()=>{started=true;document.getElementById('start').style.opacity='0';setTimeout(()=>document.getElementById('start').style.display='none',450)};
+function input(){let p=0,r=0,y=0,up=0,down=0;const gp=navigator.getGamepads?.()[gamepadIndex??0];if(gp){const dz=v=>Math.abs(v)<.12?0:v;p=-dz(gp.axes[1]||0);r=dz(gp.axes[0]||0);y=dz(gp.axes[2]||0);up=gp.buttons[7]?.value||0;down=gp.buttons[6]?.value||0;document.getElementById('control').textContent='GAMEPAD'}else document.getElementById('control').textContent='KEYBOARD';
+p+=(keys.KeyW?1:0)-(keys.KeyS?1:0);r+=(keys.KeyD?1:0)-(keys.KeyA?1:0);y+=(keys.KeyE?1:0)-(keys.KeyQ?1:0);up=Math.max(up,keys.ShiftLeft||keys.ShiftRight?1:0,touchInput.power);down=Math.max(down,keys.ControlLeft||keys.ControlRight?1:0,touchInput.brake);p+=touchInput.pitch;r+=touchInput.roll;return {p:THREE.MathUtils.clamp(p,-1,1),r:THREE.MathUtils.clamp(r,-1,1),y:THREE.MathUtils.clamp(y,-1,1),up,down}}
+const clock=new THREE.Clock();function message(t){const el=document.getElementById('message');el.textContent=t;el.style.opacity=1;setTimeout(()=>el.style.opacity=0,1900)}
+function update(dt){if(!started)return;const c=input();throttle=THREE.MathUtils.clamp(throttle+(c.up-c.down)*dt*.35,.22,1);speed=THREE.MathUtils.damp(speed,48+throttle*118,1.1,dt);
+pitch=THREE.MathUtils.damp(pitch,c.p*.42,2.2,dt);roll=THREE.MathUtils.damp(roll,-c.r*.78,2.3,dt);yaw=THREE.MathUtils.damp(yaw,c.y*.35+Math.sin(roll)*.2,1.4,dt);
 plane.rotation.order='YXZ';plane.rotation.z=roll;plane.rotation.x=pitch;plane.rotation.y+=yaw*dt;
-const forward=new THREE.Vector3(0,0,-1).applyQuaternion(plane.quaternion);plane.position.addScaledVector(forward,speed*dt);
-plane.position.y+=Math.sin(pitch)*speed*dt*.7;plane.position.y=Math.max(5,Math.min(500,plane.position.y));
-if(plane.position.y<=5){damage=Math.min(100,damage+dt*14);speed=Math.max(38,speed-dt*18)}else damage=Math.max(0,damage-dt*1.2);
-prop.rotation.z+=dt*(18+throttle*30);
-for(let i=cleared;i<gates.length;i++){const g=gates[i];if(plane.position.distanceTo(g.position)<23){cleared++;document.getElementById('count').textContent=cleared+' / 5';showMessage(cleared===5?'PATROL COMPLETE':'CHECKPOINT '+cleared+' / 5');if(cleared===5)showMessage('PATROL COMPLETE');break}}
-const desired=new THREE.Vector3(0,7,24).applyQuaternion(plane.quaternion).add(plane.position);camera.position.lerp(desired,1-Math.exp(-3*dt));const look=plane.position.clone().addScaledVector(forward,45);camera.lookAt(look);
-document.getElementById('alt').textContent=Math.round(plane.position.y*3.2).toString().padStart(3,'0')+' M';document.getElementById('spd').textContent=Math.round(speed*3.6).toString().padStart(3,'0')+' KM/H';document.getElementById('hdg').textContent=((Math.round((plane.rotation.y*180/Math.PI)%360)+360)%360).toString().padStart(3,'0')+'°';
-document.getElementById('engineval').textContent=Math.round(throttle*100)+'%';document.getElementById('enginebar').style.width=(throttle*100)+'%';document.getElementById('stabilityval').textContent=(100-Math.round(damage))+'%';document.getElementById('stabilitybar').style.width=(100-damage)+'%';
+const forward=new THREE.Vector3(0,0,-1).applyQuaternion(plane.quaternion);plane.position.addScaledVector(forward,speed*dt);plane.position.y+=Math.sin(pitch)*speed*dt*.56;plane.position.y=Math.max(7,Math.min(950,plane.position.y));
+if(plane.position.y<12){damage=Math.min(100,damage+dt*18);speed=Math.max(35,speed-dt*12)}else damage=Math.max(0,damage-dt*.45);
+plane.userData.prop.rotation.z+=dt*(20+throttle*32);for(const b of bombers){b.position.z+=dt*43;for(const p of b.userData.props||[])p.rotation.z+=dt*25;if(b.position.z>plane.position.z+500)b.position.z=plane.position.z-1300}
+const nearest=bombers.reduce((a,b)=>plane.position.distanceTo(b.position)<plane.position.distanceTo(a.position)?b:a,bombers[0]);const dist=plane.position.distanceTo(nearest.position);if(dist<115){formationTime+=dt;if(!contact){contact=true;message('BOMBER FORMATION SIGHTED')}}else{formationTime=Math.max(0,formationTime-dt*.25);if(formationTime===0)contact=false}
+if(formationTime>8&&!document.getElementById('count').textContent.includes('COMPLETE')){document.getElementById('count').textContent='CONTACT COMPLETE';message('INTERCEPT COMPLETE — RETURN TO COAST');}
+const desired=new THREE.Vector3(0,7,27).applyQuaternion(plane.quaternion).add(plane.position);camera.position.lerp(desired,1-Math.exp(-2.7*dt));camera.lookAt(plane.position.clone().addScaledVector(forward,55));
+document.getElementById('alt').textContent=Math.round(plane.position.y*3.28).toString().padStart(3,'0')+' M';document.getElementById('spd').textContent=Math.round(speed*3.6).toString().padStart(3,'0')+' KM/H';document.getElementById('hdg').textContent=((Math.round(plane.rotation.y*180/Math.PI)%360+360)%360).toString().padStart(3,'0')+'°';document.getElementById('engineval').textContent=Math.round(throttle*100)+'%';document.getElementById('enginebar').style.width=throttle*100+'%';document.getElementById('stabilityval').textContent=100-Math.round(damage)+'%';document.getElementById('stabilitybar').style.width=100-damage+'%';
 }
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);update(dt);renderer.render(scene,camera)}animate();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
-</script>
-</body></html>
+</script></body></html>
