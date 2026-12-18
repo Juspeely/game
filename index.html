@@ -16,6 +16,16 @@
 button{border:0;background:#dfa06b;color:#1c292c;font:700 14px 'Barlow Condensed';letter-spacing:2px;padding:13px 23px;cursor:pointer;margin-top:12px}button:hover{background:#f1b982}#device{font-size:9px;color:#b4b7aa;margin-top:14px}
 #touch{display:none;position:fixed;inset:auto 0 15px;justify-content:space-between;padding:0 18px;pointer-events:none}.stick{width:116px;height:116px;border:1px solid #ffffff77;border-radius:50%;background:#172b2d55;position:relative;pointer-events:auto;touch-action:none}.knob{width:42px;height:42px;border-radius:50%;background:#e8e2cfbb;border:2px solid #fff;position:absolute;left:37px;top:37px}.touch-right{display:flex;align-items:flex-end;gap:10px;pointer-events:auto}.touch-btn{border:1px solid #fff9;border-radius:50%;width:62px;height:62px;background:#172b2dbb;color:#fff;font:600 10px 'DM Mono';display:grid;place-items:center;touch-action:none}
 @media(max-width:700px){.top{top:9px;left:9px;right:9px}.brand{font-size:20px}.stats{gap:8px}.stat strong{font-size:15px}.panel{padding:8px}.stat label{font-size:7px}#mission{top:73px;left:9px;width:185px}#right{top:73px;right:9px;width:135px}.mission-title{font-size:18px}#help{display:none}#touch{display:flex}}
+
+#viewtoggle{position:absolute;right:20px;bottom:18px;pointer-events:auto;background:#142a30dd;color:#f4ead8;border:1px solid #d7c8a588;padding:10px 14px;font:700 12px 'Barlow Condensed';letter-spacing:1.5px}
+#cockpit{display:none;position:absolute;inset:0;pointer-events:none}
+#cockpit.active{display:block}
+#cockpit .reticle{position:absolute;left:50%;top:46%;width:42px;height:42px;transform:translate(-50%,-50%);border:1px solid #d8f0dc99;border-radius:50%}
+#cockpit .reticle:before,#cockpit .reticle:after{content:"";position:absolute;background:#d8f0dc99}
+#cockpit .reticle:before{width:66px;height:1px;left:-13px;top:20px}
+#cockpit .reticle:after{height:66px;width:1px;left:20px;top:-13px}
+#cockpit .paneldata{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);padding:10px 18px;background:#101b1bcc;border:1px solid #d8e0d044;font:11px 'DM Mono';color:#dce6d9;white-space:nowrap}
+@media(max-width:700px){#viewtoggle{right:9px;bottom:145px}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 </head><body>
@@ -27,7 +37,7 @@ button{border:0;background:#dfa06b;color:#1c292c;font:700 14px 'Barlow Condensed
 <div class="gauge"><div class="gauge-head"><span>ENGINE POWER</span><b id="engineval">72%</b></div><div class="bar"><div class="fill" id="enginebar"></div></div></div>
 <div class="gauge"><div class="gauge-head"><span>AIRFRAME</span><b id="stabilityval">100%</b></div><div class="bar"><div class="fill" id="stabilitybar"></div></div></div>
 <div class="gauge"><div class="gauge-head"><span>INPUT</span><b id="control">KEYBOARD</b></div></div></div>
-<div id="message"></div>
+<div id="message"></div><button id="viewtoggle" type="button">VIEW: CHASE [V]</button><div id="cockpit"><div class="reticle"></div><div class="paneldata">RPM <b id="rpm">2200</b> &nbsp; ALT <b id="calt">1200</b> FT &nbsp; IAS <b id="cspd">180</b> MPH</div></div>
 <div id="help"><span class="key">W</span>/<span class="key">S</span> PITCH &nbsp; <span class="key">A</span>/<span class="key">D</span> ROLL &nbsp; <span class="key">Q</span>/<span class="key">E</span> YAW<br><span class="key">SHIFT</span> POWER UP &nbsp; <span class="key">CTRL</span> POWER DOWN &nbsp; <span class="key">R</span> RESTART</div>
 </div>
 <div id="touch"><div class="stick" id="stick"><div class="knob" id="knob"></div></div><div class="touch-right"><div class="touch-btn" id="slow">SLOW</div><div class="touch-btn" id="fast">POWER</div></div></div>
@@ -36,7 +46,7 @@ button{border:0;background:#dfa06b;color:#1c292c;font:700 14px 'Barlow Condensed
 import * as THREE from 'three';
 const mount=document.getElementById('game'),scene=new THREE.Scene();
 scene.background=new THREE.Color(0x9eb5c0);scene.fog=new THREE.Fog(0x9eb5c0,900,4300);
-const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,9000);
+const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,9000);
 const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;mount.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xdce8ee,0x53645e,1.45));
 const sun=new THREE.DirectionalLight(0xffe0bd,2.5);sun.position.set(-500,900,350);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);
@@ -52,19 +62,59 @@ coastSegment(1050,-700,1000,2600);coastSegment(1500,-2900,1300,1900);coastSegmen
 const cloudMat=new THREE.MeshStandardMaterial({color:0xf1f2ed,roughness:1});
 const clouds=[];for(let i=0;i<65;i++){const g=new THREE.Group();for(let j=0;j<5;j++){const puff=new THREE.Mesh(new THREE.SphereGeometry(25+Math.random()*38,12,9),cloudMat);puff.scale.set(1.4,.55,1);puff.position.set((j-2)*35,Math.random()*13,Math.random()*24);g.add(puff)}g.position.set((Math.random()-.5)*4200,180+Math.random()*300,(Math.random()-.5)*5500);scene.add(g);clouds.push(g)}
 // Procedural, higher-detail single-seat RAF fighter. The geometry is intentionally smooth rather than blocky.
-function buildFighter(){
- const root=new THREE.Group(),body=material(0x52634e,.72),dark=material(0x343c35),wing=material(0x5e7057,.76),glass=new THREE.MeshPhysicalMaterial({color:0x6c9da9,roughness:.18,metalness:.25,transparent:true,opacity:.82,clearcoat:1}),metal=material(0x9b9b8e,.35,.65),rubber=material(0x202321);
- function add(geo,mat,parent=root,pos=[0,0,0],rot=[0,0,0]){const m=new THREE.Mesh(geo,mat);m.position.set(...pos);m.rotation.set(...rot);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
- add(new THREE.CylinderGeometry(.62,.72,10,16),body,root,[0,0,0],[Math.PI/2,0,0]);
- add(new THREE.SphereGeometry(.68,16,12),body,root,[0,0,-2.2],[0,0,0]);add(new THREE.ConeGeometry(.62,2.2,16),body,root,[0,0,-5.8],[Math.PI/2,0,0]);
- add(new THREE.ConeGeometry(.48,1.7,14),dark,root,[0,0,5.1],[Math.PI/2,0,0]);
- // tapered elliptical wings
- const wingGeo=new THREE.BufferGeometry();const span=type==='hurricane'?5.8:type==='bf109'?5.35:6.2,back=type==='bf109'?-1.8:-1.2,front=type==='hurricane'?1.8:1.5;const verts=new Float32Array([-span,-.12,back,span,-.12,back,span*.73,-.12,front,-span*.73,-.12,front,-span,.12,back,span,.12,back,span*.73,.12,front,-span*.73,.12,front]);const idx=[0,1,2,0,2,3,4,6,5,4,7,6,0,4,5,0,5,1,1,5,6,1,6,2,2,6,7,2,7,3,3,7,4,3,4,0];wingGeo.setAttribute('position',new THREE.BufferAttribute(verts,3));wingGeo.setIndex(idx);wingGeo.computeVertexNormals();add(wingGeo,wing);
- add(new THREE.BoxGeometry(2.5,.16,1.9),wing,root,[0,.15,4.1]);add(new THREE.BoxGeometry(.18,1.35,1.2),wing,root,[0,.7,4.1]);
- add(new THREE.CylinderGeometry(.28,.34,.75,12),material(0x3d4a43),root,[0,.43,-.25]);add(new THREE.SphereGeometry(.31,16,12),material(0xc49a72),root,[0,.83,-.58]);add(new THREE.SphereGeometry(.34,16,12),material(0x4a5145),root,[0,.98,-.58]);add(new THREE.BoxGeometry(.48,.12,.15),material(0x292d2c,.25,.25),root,[0,.85,-.83]);add(new THREE.SphereGeometry(.58,16,12),glass,root,[0,.57,-.55],[0,0,0]);add(new THREE.BoxGeometry(.07,.72,1.1),dark,root,[0,.72,-.55]);
- for(const x of [-1,1]){add(new THREE.CylinderGeometry(.12,.12,.85,12),dark,root,[x*1.65,-.52,.8],[0,0,Math.PI/2]);add(new THREE.CylinderGeometry(.39,.39,.15,16),rubber,root,[x*1.65,-.88,.8],[0,0,Math.PI/2]);}
- const prop=new THREE.Group();prop.position.set(0,0,-6.9);root.add(prop);for(let i=0;i<3;i++){const blade=add(new THREE.BoxGeometry(.16,2.6,.2),dark,prop,[0,1.12,0],[0,0,i*Math.PI*2/3]);}add(new THREE.SphereGeometry(.25,12,10),metal,prop);
- root.userData.prop=prop;return root
+function buildFighter(type='spitfire'){
+ const root=new THREE.Group();
+ const body=material(type==='bf109'?0x68736c:type==='hurricane'?0x59634a:0x52634e,.62);
+ const wingMat=material(type==='bf109'?0x737c72:type==='hurricane'?0x59634a:0x5e7057,.68);
+ const dark=material(0x252d2a,.4,.25),metal=material(0x9b9b8e,.3,.65),rubber=material(0x202321);
+ const glass=new THREE.MeshPhysicalMaterial({color:0x8fc9dc,roughness:.08,metalness:.05,transparent:true,opacity:.30,clearcoat:1,clearcoatRoughness:.04,side:THREE.DoubleSide});
+ const frame=material(0x303b37,.38,.45),pilotSuit=material(0x4b5945),skin=material(0xc99b78),helmet=material(0x444b3e);
+ function add(geo,mat,parent=root,pos=[0,0,0],rot=[0,0,0]){const m=new THREE.Mesh(geo,mat);m.position.set(...pos);m.rotation.set(...rot);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
+ // Smooth tapered fuselage, nose points toward local -Z.
+ const fuselage=new THREE.Mesh(new THREE.CylinderGeometry(.58,.78,10.8,32,8),body);fuselage.rotation.x=Math.PI/2;fuselage.position.z=.15;fuselage.castShadow=true;root.add(fuselage);
+ add(new THREE.SphereGeometry(.62,24,18),body,root,[0,0,-4.9]);
+ add(new THREE.ConeGeometry(.59,2.35,32),body,root,[0,0,-6.35],[Math.PI/2,0,0]);
+ add(new THREE.ConeGeometry(.48,1.75,24),body,root,[0,0,5.65],[Math.PI/2,0,0]);
+ // Elliptical-ish Spitfire wing planform with smooth rounded tips.
+ const span=type==='hurricane'?5.7:type==='bf109'?5.25:6.25;
+ const wingShape=new THREE.Shape();
+ wingShape.moveTo(-span,-1.7);wingShape.lineTo(span,-1.7);
+ wingShape.quadraticCurveTo(span*.98,-.9,span*.78,1.25);
+ wingShape.quadraticCurveTo(span*.72,1.7,span*.53,1.7);
+ wingShape.lineTo(-span*.53,1.7);
+ wingShape.quadraticCurveTo(-span*.72,1.7,-span*.78,1.25);
+ wingShape.quadraticCurveTo(-span*.98,-.9,-span,-1.7);
+ const wingGeo=new THREE.ExtrudeGeometry(wingShape,{depth:.22,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.10,bevelThickness:.08,curveSegments:16});
+ wingGeo.rotateX(Math.PI/2);
+ const wingMesh=add(wingGeo,wingMat,root,[0,-.08,-.05]);
+ // Tailplane and fin.
+ add(new THREE.BoxGeometry(2.65,.16,1.45),wingMat,root,[0,.05,4.65]);
+ add(new THREE.BoxGeometry(.16,1.25,1.42),wingMat,root,[0,.65,4.7]);
+ // Aft cockpit coaming, seat and pilot bust/head inside the canopy.
+ add(new THREE.BoxGeometry(.95,.22,1.55),dark,root,[0,.54,-1.05]);
+ add(new THREE.BoxGeometry(.72,.82,.62),pilotSuit,root,[0,.77,-.85]);
+ add(new THREE.SphereGeometry(.27,20,16),skin,root,[0,1.25,-1.02]);
+ add(new THREE.SphereGeometry(.31,20,16),helmet,root,[0,1.43,-1.04]);
+ add(new THREE.BoxGeometry(.48,.09,.12),dark,root,[0,1.30,-1.30]);
+ // Clear bubble canopy, separate curved shell with metal framing.
+ const canopy=add(new THREE.SphereGeometry( .79,32,24,0,Math.PI*2,0,Math.PI*.52),glass,root,[0,.84,-1.05]);
+ canopy.scale.set(.88,.95,1.72);
+ const canopyRim=add(new THREE.TorusGeometry(.72,.045,10,40),frame,root,[0,.63,-1.05],[Math.PI/2,0,0]);canopyRim.scale.set(1,1,1.7);
+ add(new THREE.BoxGeometry(.055,.84,.07),frame,root,[0,.91,-1.05]);
+ // Wing details: ailerons, roundels and landing gear.
+ for(const side of [-1,1]){
+  add(new THREE.BoxGeometry(2.15,.035,.28),dark,root,[side*3.35,-.17,.95]);
+  const roundel=add(new THREE.CylinderGeometry(.39,.39,.025,32),material(0xe5e3d4),root,[side*4.35,.06,-.15],[Math.PI/2,0,0]);
+  add(new THREE.CylinderGeometry(.23,.23,.03,32),material(0x9a4436),root,[side*4.35,.085,-.15],[Math.PI/2,0,0]);
+  add(new THREE.CylinderGeometry(.11,.11,.8,16),dark,root,[side*1.7,-.56,.35],[0,0,Math.PI/2]);
+  add(new THREE.CylinderGeometry(.37,.37,.16,20),rubber,root,[side*1.7,-.91,.35],[0,0,Math.PI/2]);
+ }
+ // Three-bladed propeller and spinner.
+ const prop=new THREE.Group();prop.position.set(0,0,-7.48);root.add(prop);
+ add(new THREE.ConeGeometry(.34,.85,24),metal,prop,[0,0,-.35],[Math.PI/2,0,0]);
+ for(let i=0;i<3;i++)add(new THREE.BoxGeometry(.17,2.75,.12),dark,prop,[0,1.17,0],[0,0,i*Math.PI*2/3]);
+ root.userData.prop=prop;
+ return root;
 }
 let selectedPlane='spitfire';let plane=buildFighter(selectedPlane);scene.add(plane);
 // Heinkel-inspired twin-engine bomber silhouettes, built as scenery/mission aircraft.
@@ -80,8 +130,8 @@ function buildBomber(){
  return root
 }
 const bombers=[];for(let i=0;i<4;i++){const b=buildBomber();b.position.set(210+i*52,155+(i%2)*15,-650-i*105);b.rotation.y=.05;scene.add(b);bombers.push(b)}
-const planeStart=new THREE.Vector3(0,105,170);let started=false,throttle=.72,speed=105,pitch=0,roll=0,yaw=0,damage=0,formationTime=0,contact=false,gamepadIndex=null;
-const keys={};addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyR')reset()});addEventListener('keyup',e=>keys[e.code]=false);
+const planeStart=new THREE.Vector3(0,105,170);let started=false,throttle=.72,speed=105,pitch=0,roll=0,yaw=0,damage=0,formationTime=0,contact=false,gamepadIndex=null,viewMode='chase';
+const keys={};addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyR')reset();if(e.code==='KeyV')toggleView()});addEventListener('keyup',e=>keys[e.code]=false);
 function reset(){plane.position.copy(planeStart);plane.rotation.set(0,0,0);speed=105;throttle=.72;pitch=roll=yaw=damage=formationTime=0;contact=false;document.getElementById('count').textContent='NOT FOUND';bombers.forEach((b,i)=>b.position.set(210+i*52,155+(i%2)*15,-650-i*105));}
 reset();
 const touchInput={pitch:0,roll:0,power:0,brake:0};let activePointer=null;const stick=document.getElementById('stick'),knob=document.getElementById('knob');
@@ -89,7 +139,9 @@ function moveStick(e){const r=stick.getBoundingClientRect(),dx0=(e.clientX-r.lef
 stick.addEventListener('pointerdown',e=>{activePointer=e.pointerId;stick.setPointerCapture(e.pointerId);moveStick(e)});stick.addEventListener('pointermove',e=>{if(e.pointerId===activePointer)moveStick(e)});function endStick(){activePointer=null;knob.style.transform='';touchInput.roll=touchInput.pitch=0}stick.addEventListener('pointerup',endStick);stick.addEventListener('pointercancel',endStick);
 for(const [id,key] of [['fast','power'],['slow','brake']]){const el=document.getElementById(id);el.addEventListener('pointerdown',e=>{e.preventDefault();touchInput[key]=1});['pointerup','pointercancel','pointerleave'].forEach(ev=>el.addEventListener(ev,()=>touchInput[key]=0))}
 addEventListener('gamepadconnected',e=>{gamepadIndex=e.gamepad.index;document.getElementById('device').textContent='Controller connected — left stick steers, triggers adjust power.'});addEventListener('gamepaddisconnected',()=>{gamepadIndex=null;document.getElementById('device').textContent='Controller disconnected — keyboard and touch still work.'});
-document.querySelectorAll('.plane-choice').forEach(btn=>btn.addEventListener('click',()=>{selectedPlane=btn.dataset.plane;document.querySelectorAll('.plane-choice').forEach(b=>b.classList.toggle('selected',b===btn));scene.remove(plane);plane=buildFighter(selectedPlane);scene.add(plane);reset();document.querySelector('#mission .eyebrow').textContent='RAF · '+(selectedPlane==='bf109'?'LUFTWAFFE':'SOUTHERN ENGLAND');document.querySelector('#right .eyebrow').textContent=selectedPlane==='spitfire'?'SPITFIRE Mk I · STATUS':selectedPlane==='hurricane'?'HURRICANE Mk I · STATUS':'MESSERSCHMITT Bf 109E · STATUS';}));\ndocument.getElementById('launch').onclick=()=>{started=true;document.getElementById('start').style.opacity='0';setTimeout(()=>document.getElementById('start').style.display='none',450)};
+document.querySelectorAll('.plane-choice').forEach(btn=>btn.addEventListener('click',()=>{selectedPlane=btn.dataset.plane;document.querySelectorAll('.plane-choice').forEach(b=>b.classList.toggle('selected',b===btn));scene.remove(plane);plane=buildFighter(selectedPlane);scene.add(plane);reset();document.querySelector('#mission .eyebrow').textContent='RAF · '+(selectedPlane==='bf109'?'LUFTWAFFE':'SOUTHERN ENGLAND');document.querySelector('#right .eyebrow').textContent=selectedPlane==='spitfire'?'SPITFIRE Mk I · STATUS':selectedPlane==='hurricane'?'HURRICANE Mk I · STATUS':'MESSERSCHMITT Bf 109E · STATUS';}));\ndocument.getElementById('launch').addEventListener('click',()=>{reset();started=true;document.getElementById('start').style.display='none';document.getElementById('start').style.opacity='0';message('SCRAMBLE — GOOD HUNTING');});
+function toggleView(){viewMode=viewMode==='chase'?'cockpit':'chase';document.getElementById('viewtoggle').textContent='VIEW: '+viewMode.toUpperCase()+' [V]';document.getElementById('cockpit').classList.toggle('active',viewMode==='cockpit');camera.fov=viewMode==='cockpit'?82:62;camera.updateProjectionMatrix();}
+document.getElementById('viewtoggle').addEventListener('click',toggleView);
 function input(){let p=0,r=0,y=0,up=0,down=0;const gp=navigator.getGamepads?.()[gamepadIndex??0];if(gp){const dz=v=>Math.abs(v)<.12?0:v;p=-dz(gp.axes[1]||0);r=dz(gp.axes[0]||0);y=dz(gp.axes[2]||0);up=gp.buttons[7]?.value||0;down=gp.buttons[6]?.value||0;document.getElementById('control').textContent='GAMEPAD'}else document.getElementById('control').textContent='KEYBOARD';
 p+=(keys.KeyW?1:0)-(keys.KeyS?1:0);r+=(keys.KeyD?1:0)-(keys.KeyA?1:0);y+=(keys.KeyE?1:0)-(keys.KeyQ?1:0);up=Math.max(up,keys.ShiftLeft||keys.ShiftRight?1:0,touchInput.power);down=Math.max(down,keys.ControlLeft||keys.ControlRight?1:0,touchInput.brake);p+=touchInput.pitch;r+=touchInput.roll;return {p:THREE.MathUtils.clamp(p,-1,1),r:THREE.MathUtils.clamp(r,-1,1),y:THREE.MathUtils.clamp(y,-1,1),up,down}}
 const clock=new THREE.Clock();function message(t){const el=document.getElementById('message');el.textContent=t;el.style.opacity=1;setTimeout(()=>el.style.opacity=0,1900)}
@@ -101,8 +153,8 @@ if(plane.position.y<12){damage=Math.min(100,damage+dt*18);speed=Math.max(35,spee
 plane.userData.prop.rotation.z+=dt*(20+throttle*32);for(const b of bombers){b.position.z+=dt*43;for(const p of b.userData.props||[])p.rotation.z+=dt*25;if(b.position.z>plane.position.z+500)b.position.z=plane.position.z-1300}
 const nearest=bombers.reduce((a,b)=>plane.position.distanceTo(b.position)<plane.position.distanceTo(a.position)?b:a,bombers[0]);const dist=plane.position.distanceTo(nearest.position);if(dist<115){formationTime+=dt;if(!contact){contact=true;message('BOMBER FORMATION SIGHTED')}}else{formationTime=Math.max(0,formationTime-dt*.25);if(formationTime===0)contact=false}
 if(formationTime>8&&!document.getElementById('count').textContent.includes('COMPLETE')){document.getElementById('count').textContent='CONTACT COMPLETE';message('INTERCEPT COMPLETE — RETURN TO COAST');}
-const desired=new THREE.Vector3(0,7,27).applyQuaternion(plane.quaternion).add(plane.position);camera.position.lerp(desired,1-Math.exp(-2.7*dt));camera.lookAt(plane.position.clone().addScaledVector(forward,55));
-document.getElementById('alt').textContent=Math.round(plane.position.y*3.28).toString().padStart(3,'0')+' M';document.getElementById('spd').textContent=Math.round(speed*3.6).toString().padStart(3,'0')+' KM/H';document.getElementById('hdg').textContent=((Math.round(plane.rotation.y*180/Math.PI)%360+360)%360).toString().padStart(3,'0')+'°';document.getElementById('engineval').textContent=Math.round(throttle*100)+'%';document.getElementById('enginebar').style.width=throttle*100+'%';document.getElementById('stabilityval').textContent=100-Math.round(damage)+'%';document.getElementById('stabilitybar').style.width=100-damage+'%';
+if(viewMode==='chase'){const desired=new THREE.Vector3(0,7,27).applyQuaternion(plane.quaternion).add(plane.position);camera.position.lerp(desired,1-Math.exp(-3.5*dt));camera.lookAt(plane.position.clone().addScaledVector(forward,55));}else{const cockpitPos=new THREE.Vector3(0,1.02,-1.72).applyQuaternion(plane.quaternion).add(plane.position);const cockpitLook=new THREE.Vector3(0,.78,-95).applyQuaternion(plane.quaternion).add(plane.position);camera.position.copy(cockpitPos);camera.lookAt(cockpitLook);}
+document.getElementById('alt').textContent=Math.round(plane.position.y*3.28).toString().padStart(3,'0')+' M';document.getElementById('spd').textContent=Math.round(speed*3.6).toString().padStart(3,'0')+' KM/H';document.getElementById('hdg').textContent=((Math.round(plane.rotation.y*180/Math.PI)%360+360)%360).toString().padStart(3,'0')+'°';document.getElementById('calt').textContent=Math.round(plane.position.y*3.28);document.getElementById('cspd').textContent=Math.round(speed*1.94);document.getElementById('rpm').textContent=Math.round(900+throttle*2200);document.getElementById('engineval').textContent=Math.round(throttle*100)+'%';document.getElementById('enginebar').style.width=throttle*100+'%';document.getElementById('stabilityval').textContent=100-Math.round(damage)+'%';document.getElementById('stabilitybar').style.width=100-damage+'%';
 }
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);update(dt);renderer.render(scene,camera)}animate();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
