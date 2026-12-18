@@ -42,6 +42,14 @@ button{border:0;background:#dfa06b;color:#1c292c;font:700 14px 'Barlow Condensed
 </div>
 <div id="touch"><div class="stick" id="stick"><div class="knob" id="knob"></div></div><div class="touch-right"><div class="touch-btn" id="slow">SLOW</div><div class="touch-btn" id="fast">POWER</div></div></div>
 <div id="start"><div class="card"><div class="kicker">ROYAL AIR FORCE · 1940</div><h1>BATTLE OF<br>BRITAIN</h1><p>Choose your aircraft, climb into the cockpit and fly over the English Channel. Find the bomber formation and fly alongside it.</p><div class="kicker">SELECT YOUR AIRCRAFT</div><div class="plane-choices"><button class="plane-choice selected" data-plane="spitfire">SPITFIRE<small>Fast · agile</small></button><button class="plane-choice" data-plane="hurricane">HURRICANE<small>Stable · rugged</small></button><button class="plane-choice" data-plane="bf109">Bf 109E<small>Fast · responsive</small></button></div><button id="launch">SCRAMBLE</button><div id="device">Waiting for controller… Keyboard and touchscreen also supported.</div></div></div>
+<script>
+window.addEventListener('error',function(e){
+ const d=document.getElementById('device'); if(d)d.textContent='GAME ERROR: '+(e.message||'Unknown error')+' — refresh and report this message.';
+});
+window.addEventListener('unhandledrejection',function(e){
+ const d=document.getElementById('device'); if(d)d.textContent='LOAD ERROR: '+(e.reason?.message||e.reason||'Module failed to load')+' — check connection and refresh.';
+});
+</script>
 <script type="module">
 import * as THREE from 'three';
 const mount=document.getElementById('game'),scene=new THREE.Scene();
@@ -140,7 +148,7 @@ stick.addEventListener('pointerdown',e=>{activePointer=e.pointerId;stick.setPoin
 for(const [id,key] of [['fast','power'],['slow','brake']]){const el=document.getElementById(id);el.addEventListener('pointerdown',e=>{e.preventDefault();touchInput[key]=1});['pointerup','pointercancel','pointerleave'].forEach(ev=>el.addEventListener(ev,()=>touchInput[key]=0))}
 addEventListener('gamepadconnected',e=>{gamepadIndex=e.gamepad.index;document.getElementById('device').textContent='Controller connected — left stick steers, triggers adjust power.'});addEventListener('gamepaddisconnected',()=>{gamepadIndex=null;document.getElementById('device').textContent='Controller disconnected — keyboard and touch still work.'});
 document.querySelectorAll('.plane-choice').forEach(btn=>btn.addEventListener('click',()=>{selectedPlane=btn.dataset.plane;document.querySelectorAll('.plane-choice').forEach(b=>b.classList.toggle('selected',b===btn));scene.remove(plane);plane=buildFighter(selectedPlane);scene.add(plane);reset();document.querySelector('#mission .eyebrow').textContent='RAF · '+(selectedPlane==='bf109'?'LUFTWAFFE':'SOUTHERN ENGLAND');document.querySelector('#right .eyebrow').textContent=selectedPlane==='spitfire'?'SPITFIRE Mk I · STATUS':selectedPlane==='hurricane'?'HURRICANE Mk I · STATUS':'MESSERSCHMITT Bf 109E · STATUS';}));
-document.getElementById('launch').addEventListener('click',()=>{reset();started=true;document.getElementById('start').style.display='none';document.getElementById('start').style.opacity='0';message('SCRAMBLE — GOOD HUNTING');});
+document.getElementById('launch').addEventListener('click',()=>{try{reset();started=true;document.getElementById('start').style.display='none';document.getElementById('start').style.opacity='0';message('SCRAMBLE — GOOD HUNTING');}catch(err){document.getElementById('device').textContent='START ERROR: '+err.message;console.error(err);}});
 function toggleView(){viewMode=viewMode==='chase'?'cockpit':'chase';document.getElementById('viewtoggle').textContent='VIEW: '+viewMode.toUpperCase()+' [V]';document.getElementById('cockpit').classList.toggle('active',viewMode==='cockpit');camera.fov=viewMode==='cockpit'?82:62;camera.updateProjectionMatrix();}
 document.getElementById('viewtoggle').addEventListener('click',toggleView);
 function input(){let p=0,r=0,y=0,up=0,down=0;const gp=navigator.getGamepads?.()[gamepadIndex??0];if(gp){const dz=v=>Math.abs(v)<.12?0:v;p=-dz(gp.axes[1]||0);r=dz(gp.axes[0]||0);y=dz(gp.axes[2]||0);up=gp.buttons[7]?.value||0;down=gp.buttons[6]?.value||0;document.getElementById('control').textContent='GAMEPAD'}else document.getElementById('control').textContent='KEYBOARD';
