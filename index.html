@@ -43,15 +43,24 @@ button{border:0;background:#dfa06b;color:#1c292c;font:700 14px 'Barlow Condensed
 <div id="touch"><div class="stick" id="stick"><div class="knob" id="knob"></div></div><div class="touch-right"><div class="touch-btn" id="slow">SLOW</div><div class="touch-btn" id="fast">POWER</div></div></div>
 <div id="start"><div class="card"><div class="kicker">ROYAL AIR FORCE · 1940</div><h1>BATTLE OF<br>BRITAIN</h1><p>Choose your aircraft, climb into the cockpit and fly over the English Channel. Find the bomber formation and fly alongside it.</p><div class="kicker">SELECT YOUR AIRCRAFT</div><div class="plane-choices"><button class="plane-choice selected" data-plane="spitfire">SPITFIRE<small>Fast · agile</small></button><button class="plane-choice" data-plane="hurricane">HURRICANE<small>Stable · rugged</small></button><button class="plane-choice" data-plane="bf109">Bf 109E<small>Fast · responsive</small></button></div><button id="launch">SCRAMBLE</button><div id="device">Waiting for controller… Keyboard and touchscreen also supported.</div></div></div>
 <script>
+window.__skyfrontModuleReady=false;
 window.addEventListener('error',function(e){
- const d=document.getElementById('device'); if(d)d.textContent='GAME ERROR: '+(e.message||'Unknown error')+' — refresh and report this message.';
+ const d=document.getElementById('device'); if(d)d.textContent='GAME ERROR: '+(e.message||e.type||'Unknown error');
 });
 window.addEventListener('unhandledrejection',function(e){
- const d=document.getElementById('device'); if(d)d.textContent='LOAD ERROR: '+(e.reason?.message||e.reason||'Module failed to load')+' — check connection and refresh.';
+ const d=document.getElementById('device'); if(d)d.textContent='LOAD ERROR: '+(e.reason?.message||e.reason||'Module failed to load');
 });
+setTimeout(function(){
+ if(!window.__skyfrontModuleReady){
+  const d=document.getElementById('device');
+  if(d)d.textContent='GAME CODE DID NOT LOAD. Check internet connection / Three.js CDN, then refresh.';
+ }
+},5000);
 </script>
 <script type="module">
 import * as THREE from 'three';
+window.__skyfrontModuleReady=true;
+document.getElementById('device').textContent='GAME READY — choose an aircraft and press SCRAMBLE.';
 const mount=document.getElementById('game'),scene=new THREE.Scene();
 scene.background=new THREE.Color(0x9eb5c0);scene.fog=new THREE.Fog(0x9eb5c0,900,4300);
 const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,9000);
