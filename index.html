@@ -95,12 +95,16 @@ function buildFighter(type='spitfire'){
  // Distinctive elliptical Spitfire wing; other aircraft get their own planform.
  const wingShape=new THREE.Shape();
  if(spit){
-  wingShape.moveTo(-6.25,-1.85);
-  wingShape.bezierCurveTo(-6.15,-.8,-5.45,1.05,-4.35,1.48);
-  wingShape.bezierCurveTo(-2.8,1.9,2.8,1.9,4.35,1.48);
-  wingShape.bezierCurveTo(5.45,1.05,6.15,-.8,6.25,-1.85);
-  wingShape.bezierCurveTo(4.2,-1.25,2.1,-.92,0,-.9);
-  wingShape.bezierCurveTo(-2.1,-.92,-4.2,-1.25,-6.25,-1.85);
+  // True elliptical Spitfire planform: broad root, smoothly narrowing rounded tips.
+  wingShape.moveTo(-6.15,-.18);
+  wingShape.bezierCurveTo(-5.9,-1.08,-5.05,-1.72,-3.85,-1.78);
+  wingShape.bezierCurveTo(-2.45,-1.72,-1.45,-1.38,0,-1.32);
+  wingShape.bezierCurveTo(1.45,-1.38,2.45,-1.72,3.85,-1.78);
+  wingShape.bezierCurveTo(5.05,-1.72,5.9,-1.08,6.15,-.18);
+  wingShape.bezierCurveTo(5.85,.62,5.0,1.28,3.85,1.38);
+  wingShape.bezierCurveTo(2.4,1.32,1.3,1.05,0,1.02);
+  wingShape.bezierCurveTo(-1.3,1.05,-2.4,1.32,-3.85,1.38);
+  wingShape.bezierCurveTo(-5.0,1.28,-5.85,.62,-6.15,-.18);
  }else{
   const span=hurri?5.9:5.25;
   wingShape.moveTo(-span,-1.85);wingShape.lineTo(span,-1.85);
@@ -144,12 +148,21 @@ let selectedPlane='spitfire';let plane=buildFighter(selectedPlane);scene.add(pla
 function buildBomber(){
  const root=new THREE.Group(),paint=material(0x77766a,.8),underside=material(0xaaa99a),glass=new THREE.MeshPhysicalMaterial({color:0x6d8790,roughness:.24,metalness:.2,transparent:true,opacity:.85}),dark=material(0x343a37);
  function add(geo,mat,parent=root,pos=[0,0,0],rot=[0,0,0]){const m=new THREE.Mesh(geo,mat);m.position.set(...pos);m.rotation.set(...rot);m.castShadow=true;parent.add(m);return m}
- add(new THREE.CylinderGeometry(.9,1.05,15,18),paint,root,[0,0,0],[Math.PI/2,0,0]);
- add(new THREE.SphereGeometry(.95,18,12),paint,root,[0,0,-3]);add(new THREE.ConeGeometry(.82,2.5,14),paint,root,[0,0,-8],[Math.PI/2,0,0]);
- add(new THREE.BoxGeometry(19,.32,3.5),paint,root,[0,0,-.3]);add(new THREE.BoxGeometry(4,.22,2),paint,root,[0,.25,6]);
- add(new THREE.BoxGeometry(.25,2.3,1.7),paint,root,[0,1,6]);
- add(new THREE.SphereGeometry(.75,14,10),glass,root,[0,.7,-5],[0,0,0],[1,.8,1.6]);
- for(const x of [-6.1,6.1]){const nacelle=add(new THREE.CylinderGeometry(.55,.68,3.4,14),underside,root,[x,-.1,-.1],[Math.PI/2,0,0]);const prop=new THREE.Group();prop.position.set(x,0,-2);root.add(prop);for(let i=0;i<3;i++)add(new THREE.BoxGeometry(.13,1.7,.16),dark,prop,[0,.8,0],[0,0,i*Math.PI*2/3]);root.userData.props??=[];root.userData.props.push(prop)}
+ // Streamlined twin-engine bomber silhouette with glazed nose and tapered wings.
+ const profile=[[.04,-8.2],[.42,-7.7],[.82,-6.2],[.98,-3.5],[1.02,0],[.88,3.5],[.58,6.2],[.18,7.6],[.03,8.0]];
+ const fuselage=new THREE.LatheGeometry(profile.map(([r,y])=>new THREE.Vector2(r,y)),24);fuselage.rotateX(Math.PI/2);add(fuselage,paint,root);
+ const wing=new THREE.Shape();wing.moveTo(-10,-1.0);wing.lineTo(-7.8,-1.75);wing.lineTo(7.8,-1.75);wing.lineTo(10,-1.0);wing.quadraticCurveTo(8.6,.15,6.6,.95);wing.lineTo(-6.6,.95);wing.quadraticCurveTo(-8.6,.15,-10,-1.0);
+ const wg=new THREE.ExtrudeGeometry(wing,{depth:.28,bevelEnabled:true,bevelSize:.12,bevelThickness:.08,bevelSegments:2});wg.rotateX(Math.PI/2);add(wg,paint,root,[0,-.12,-.3]);
+ add(new THREE.BoxGeometry(4,.2,1.8),paint,root,[0,.02,6.3]);
+ add(new THREE.BoxGeometry(.18,2.0,1.5),paint,root,[0,.9,6.3]);
+ // Broad glazed cockpit/nose glazing.
+ const noseGlass=add(new THREE.SphereGeometry(1,24,18),glass,root,[0,.45,-6.25]);noseGlass.scale.set(.78,.72,1.55);
+ for(const x of [-5.8,5.8]){
+  add(new THREE.CylinderGeometry(.62,.78,3.5,20),underside,root,[x,-.08,-.15],[Math.PI/2,0,0]);
+  const prop=new THREE.Group();prop.position.set(x,0,-2.05);root.add(prop);
+  for(let i=0;i<3;i++)add(new THREE.BoxGeometry(.14,1.95,.17),dark,prop,[0,.92,0],[0,0,i*Math.PI*2/3]);
+  root.userData.props??=[];root.userData.props.push(prop);
+ }
  return root
 }
 const bombers=[];for(let i=0;i<4;i++){const b=buildBomber();b.position.set(210+i*52,155+(i%2)*15,-650-i*105);b.rotation.y=.05;scene.add(b);bombers.push(b)}
@@ -170,7 +183,7 @@ function input(){let p=0,r=0,y=0,up=0,down=0;const gp=navigator.getGamepads?.()[
 p+=(keys.KeyW?1:0)-(keys.KeyS?1:0);r+=(keys.KeyD?1:0)-(keys.KeyA?1:0);y+=(keys.KeyE?1:0)-(keys.KeyQ?1:0);up=Math.max(up,keys.ShiftLeft||keys.ShiftRight?1:0,touchInput.power);down=Math.max(down,keys.ControlLeft||keys.ControlRight?1:0,touchInput.brake);p+=touchInput.pitch;r+=touchInput.roll;return {p:THREE.MathUtils.clamp(p,-1,1),r:THREE.MathUtils.clamp(r,-1,1),y:THREE.MathUtils.clamp(y,-1,1),up,down}}
 const clock=new THREE.Clock();function message(t){const el=document.getElementById('message');el.textContent=t;el.style.opacity=1;setTimeout(()=>el.style.opacity=0,1900)}
 function update(dt){if(!started)return;const c=input();throttle=THREE.MathUtils.clamp(throttle+(c.up-c.down)*dt*.35,.22,1);speed=THREE.MathUtils.damp(speed,48+throttle*118,1.1,dt);
-pitch=THREE.MathUtils.damp(pitch,c.p*.62,3.4,dt);roll=THREE.MathUtils.damp(roll,-c.r*1.05,4.6,dt);yaw=THREE.MathUtils.damp(yaw,c.y*.72+Math.sin(roll)*.95,3.2,dt);
+pitch=THREE.MathUtils.damp(pitch,c.p*.72,4.2,dt);roll=THREE.MathUtils.damp(roll,-c.r*1.28,5.8,dt);yaw=THREE.MathUtils.damp(yaw,c.y*.9+Math.sin(roll)*1.75,4.8,dt);
 plane.rotation.order='YXZ';plane.rotation.z=roll;plane.rotation.x=pitch;plane.rotation.y+=yaw*dt;
 const forward=new THREE.Vector3(0,0,-1).applyQuaternion(plane.quaternion);plane.position.addScaledVector(forward,speed*dt);plane.position.y+=Math.sin(pitch)*speed*dt*.56;plane.position.y=Math.max(7,Math.min(950,plane.position.y));
 if(plane.position.y<12){damage=Math.min(100,damage+dt*18);speed=Math.max(35,speed-dt*12)}else damage=Math.max(0,damage-dt*.45);
